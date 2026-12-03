@@ -90,3 +90,10 @@ main { padding: 12px; }
 .man-edit { display: flex; gap: 8px; padding: 0 12px 12px; }
 .man-edit input { flex: 1; min-width: 0; min-height: 48px; font: inherit; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; }
 .man-edit button { flex: none; min-width: 48px; padding: 0 10px; min-height: 48px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; font-size: 14px; cursor: pointer; }
+
+.linha-sel { display: flex; gap: 8px; align-items: center; }
+.linha-sel .seletor { flex: 1; min-width: 0; }
+.cartao .seletor + .rotulo, .cartao input.seletor { margin-bottom: 4px; }
+.cartao .rotulo { margin-top: 10px; }
+.io { margin-top: 12px; }
+.caixa-json { width: 100%; min-height: 110px; font: 12px/1.4 Consolas, monospace; border: 1px solid var(--borda); border-radius: 8px; padding: 8px; }

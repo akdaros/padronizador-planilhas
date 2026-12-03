@@ -42,6 +42,22 @@
         <p class="dica">Cria a aba <b>Padronizado</b> (uma linha por fornecedor) e a aba <b>Log_Padronizacao</b> (de onde veio cada valor).</p>
       </div>
 
+      <div class="cartao">
+        <h2>3. Compartilhar com a equipe</h2>
+        <label class="rotulo" for="pessoa">Seu nome</label>
+        <input id="pessoa" class="seletor" placeholder="Ex.: Ana">
+        <p id="destino-info" class="dica"></p>
+        <button id="res-exportar" class="btn secundario">Exportar resultado</button>
+        <button id="res-abrir" class="btn fantasma escondido">Abrir arquivo de destino</button>
+        <button id="res-importar" class="btn secundario">Importar resultados da equipe</button>
+        <p class="dica">Cada pessoa exporta suas linhas. No arquivo de destino, “Importar resultados da equipe” junta tudo na aba Padronizado com a coluna Responsável; reimportar atualiza em vez de duplicar.</p>
+        <div id="res-io" class="escondido io">
+          <textarea id="res-json" class="caixa-json"></textarea>
+          <div class="linha-botoes"><button id="res-acao1" class="btn primario"></button><button id="res-acao2" class="btn secundario"></button></div>
+          <input type="file" id="res-file" accept=".json,application/json" multiple class="escondido">
+        </div>
+      </div>
+
       <div id="results" class="cartao escondido">
         <h2>Resultado</h2>
         <div class="placar">
@@ -58,13 +74,30 @@
     <!-- ===== Mapa de campos ===== -->
     <section id="pane-map" class="escondido">
       <div class="cartao">
+        <h2>Mapa deste arquivo</h2>
+        <label class="rotulo" for="mapa-nome">Nome do mapa</label>
+        <input id="mapa-nome" class="seletor">
+        <label class="rotulo" for="mapa-destino">Arquivo de destino (planilha compartilhada da equipe)</label>
+        <input id="mapa-destino" class="seletor" placeholder="Cole o link do arquivo compartilhado">
+        <label class="rotulo" for="mapa-trocar">Trocar por outro mapa</label>
+        <select id="mapa-trocar" class="seletor"></select>
+        <div class="linha-botoes"><button id="mapa-salvar" class="btn secundario">Salvar em Meus mapas</button><button id="mapa-novo" class="btn fantasma">Novo mapa</button></div>
+        <div class="linha-botoes"><button id="mapa-exportar" class="btn secundario">Exportar</button><button id="mapa-importar" class="btn secundario">Importar</button></div>
+        <button id="mapa-excluir" class="btn fantasma escondido">Excluir de Meus mapas</button>
+        <p class="dica">O mapa fica salvo dentro deste arquivo: editar aqui não muda outros arquivos. “Meus mapas” é a sua biblioteca neste navegador; use Exportar/Importar para levar mapas a outros aparelhos ou colegas.</p>
+        <div id="mapa-io" class="escondido io">
+          <textarea id="mapa-json" class="caixa-json"></textarea>
+          <div class="linha-botoes"><button id="mapa-acao1" class="btn primario"></button><button id="mapa-acao2" class="btn secundario"></button></div>
+          <input type="file" id="mapa-file" accept=".json,application/json" multiple class="escondido">
+        </div>
+      </div>
+      <div class="cartao">
         <h2>Como funciona</h2>
         <p class="dica">Para cada campo, o suplemento procura nas abas uma célula com um dos sinônimos (ignora maiúsculas, acentos e pequenos erros de digitação) e pega o valor <b>à direita</b>, <b>abaixo</b> ou na <b>mesma célula</b> ("Rótulo: valor"). No modo <b>Auto</b> ele tenta à direita e depois abaixo.</p>
       </div>
       <div id="field-list"></div>
       <div class="linha-botoes">
         <button id="btn-add" class="btn secundario">+ Adicionar campo</button>
-        <button id="btn-reset" class="btn fantasma">Restaurar padrão</button>
       </div>
       <p class="dica centro">As alterações são salvas automaticamente neste dispositivo.</p>
     </section>
@@ -73,7 +106,7 @@
       <div class="cartao">
         <h2>Modo guiado</h2>
         <label class="rotulo" for="man-sheet">Aba de origem</label>
-        <select id="man-sheet" class="seletor"></select>
+        <div class="linha-sel"><select id="man-sheet" class="seletor"></select><button id="man-refresh" class="btn-icone" aria-label="Atualizar lista de abas" title="Atualizar lista">⟳</button></div>
         <button id="man-auto" class="btn secundario">Sugerir valores automaticamente</button>
         <label class="chave"><input type="checkbox" id="man-capture" checked> <span>Capturar ao tocar numa célula</span></label>
         <p class="dica">Toque num campo abaixo e depois na célula da planilha que tem o valor. O painel avança sozinho para o próximo campo. Se preferir, digite o valor.</p>
@@ -87,7 +120,7 @@
     /* carrega sempre a versão mais recente (evita cache do Excel) */
     (function () {
       var t = Date.now();
-      ["core.js", "samples.js", "taskpane.js"].forEach(function (f) { document.write('<script src="' + f + '?t=' + t + '"><\/script>'); });
+      ["core.js", "samples.js", "presets.js", "taskpane.js"].forEach(function (f) { document.write('<script src="' + f + '?t=' + t + '"><\/script>'); });
     })();
   </script>
 </body>
