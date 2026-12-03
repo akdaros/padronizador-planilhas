@@ -88,5 +88,5 @@ main { padding: 12px; }
 .man-cab .tag.manual { background: var(--azul-claro); color: var(--azul); }
 .man-cab .tag.auto { background: var(--laranja-claro); color: var(--laranja); }
 .man-edit { display: flex; gap: 8px; padding: 0 12px 12px; }
-.man-edit input { flex: 1; min-height: 48px; font: inherit; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; }
-.man-edit button { flex: none; min-width: 48px; min-height: 48px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; font-size: 14px; cursor: pointer; }
+.man-edit input { flex: 1; min-width: 0; min-height: 48px; font: inherit; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; }
+.man-edit button { flex: none; min-width: 48px; padding: 0 10px; min-height: 48px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; font-size: 14px; cursor: pointer; }

@@ -251,7 +251,7 @@
   }
 
   // ---------- Seleção manual (modo guiado) ----------
-  var man = { sheet: null, atual: 0, entradas: {}, ativo: false };
+  var man = { sheet: null, atual: 0, entradas: {}, ativo: false, ultima: null };
   var ROTULO_ORIGEM = { celula: "célula", manual: "digitado", auto: "sugerido" };
 
   function camposValidos() { return state.fields.filter(function (f) { return f.campo && f.campo.trim(); }); }
@@ -287,7 +287,7 @@
       nome.appendChild(el("span", "val", e ? (e.endereco ? e.endereco + " · " : "") + formatarValor(e.valor) : (i === man.atual ? "Toque na célula ou digite abaixo" : "—")));
       cab.appendChild(nome);
       if (e) cab.appendChild(el("span", "tag " + e.origem, ROTULO_ORIGEM[e.origem]));
-      cab.addEventListener("click", function () { man.atual = i; renderManual(); });
+      cab.addEventListener("click", function () { man.atual = i; man.ultima = null; renderManual(); });
       item.appendChild(cab);
       if (i === man.atual) {
         var ed = el("div", "man-edit");
@@ -306,6 +306,8 @@
       }
       box.appendChild(item);
     });
+    var at = box.querySelector(".man-item.atual");
+    if (at && at.scrollIntoView) at.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function aoSelecionar() {
@@ -317,6 +319,9 @@
         var partes = r.address.split("!"), aba = partes[0].replace(/^'|'$/g, "").replace(/''/g, "'");
         if (SAIDAS.indexOf(aba) >= 0) return;
         var celula = partes[1].split(":")[0].replace(/\$/g, "");
+        var chave = aba + "!" + celula;
+        if (chave === man.ultima) return; // o Excel pode disparar o evento mais de uma vez para o mesmo toque
+        man.ultima = chave;
         var v = r.values[0][0];
         if (v === "" || v === null) { aviso("A célula " + celula + " está vazia. Toque na célula que tem o valor.", "erro"); return; }
         semAviso();
