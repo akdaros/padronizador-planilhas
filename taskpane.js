@@ -196,8 +196,7 @@
     out.getCell(nR + 3, 0).format.fill.color = "#FDE9D9";
     out.getCell(nR + 4, 0).format.fill.color = "#FFF2CC";
     out.freezePanes.freezeRows(1);
-    out.getRangeByIndexes(0, 0, nR + 1, nC).format.columnWidth = 110;
-    out.getRangeByIndexes(0, 0, 1, 1).format.columnWidth = 150;
+    out.getRangeByIndexes(1, 0, nR, nC).format.autofitColumns();
 
     // log
     var lh = ["Aba", "Campo", "Status", "Rótulo encontrado", "Célula do rótulo", "Célula do valor", "Método", "Confiança", "Valor"];
