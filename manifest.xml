@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>60021ba7-211b-409b-9b88-d6d36e163c25</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Alexandre</ProviderName>
+  <DefaultLocale>pt-BR</DefaultLocale>
+  <DisplayName DefaultValue="Padronizador de Planilhas"/>
+  <Description DefaultValue="Junta planilhas de layouts diferentes (faturas, packing lists) em uma tabela padronizada usando um mapa de palavras-chave."/>
+  <IconUrl DefaultValue="https://akdaros.github.io/padronizador-planilhas/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://akdaros.github.io/padronizador-planilhas/icon-64.png"/>
+  <SupportUrl DefaultValue="https://akdaros.github.io/padronizador-planilhas/"/>
+  <AppDomains>
+    <AppDomain>https://akdaros.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="ExcelApi" MinVersion="1.7"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://akdaros.github.io/padronizador-planilhas/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="Taskpane.Url"/>
+          </GetStarted>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Padronizador.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Padronizador.Open">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Label"/>
+                    <Description resid="Button.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PadronizadorPane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://akdaros.github.io/padronizador-planilhas/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://akdaros.github.io/padronizador-planilhas/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://akdaros.github.io/padronizador-planilhas/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://akdaros.github.io/padronizador-planilhas/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://akdaros.github.io/padronizador-planilhas/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="Padronizador de Planilhas"/>
+        <bt:String id="Group.Label" DefaultValue="Padronização"/>
+        <bt:String id="Button.Label" DefaultValue="Padronizar"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Abra o painel na guia Página Inicial > Padronizar."/>
+        <bt:String id="Button.Tooltip" DefaultValue="Abre o painel para juntar planilhas de layouts diferentes em uma tabela padronizada."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

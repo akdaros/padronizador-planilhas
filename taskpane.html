@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Padronizador de Planilhas</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css?v=1">
+  <script src="core.js?v=1"></script>
+  <script src="samples.js?v=1"></script>
+  <script src="taskpane.js?v=1" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <img src="icon-64.png" alt="" width="36" height="36">
+    <div>
+      <h1>Padronizador</h1>
+      <p>Faturas e packing lists de layouts diferentes em uma única tabela</p>
+    </div>
+  </header>
+
+  <nav class="abas" role="tablist">
+    <button id="tab-run" class="aba ativa" role="tab" aria-selected="true">Padronizar</button>
+    <button id="tab-map" class="aba" role="tab" aria-selected="false">Mapa de campos</button>
+  </nav>
+
+  <main>
+    <div id="aviso" class="aviso escondido" role="status"></div>
+
+    <!-- ===== Padronizar ===== -->
+    <section id="pane-run">
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2>1. Escolha as abas de entrada</h2>
+          <button id="btn-refresh" class="btn-icone" aria-label="Atualizar lista de abas" title="Atualizar lista">⟳</button>
+        </div>
+        <div id="sheet-list" class="lista-abas"></div>
+        <button id="btn-samples" class="btn secundario">Criar 3 planilhas de exemplo</button>
+      </div>
+
+      <div class="cartao">
+        <h2>2. Gere a tabela padronizada</h2>
+        <button id="btn-run" class="btn primario">Padronizar agora</button>
+        <p class="dica">Cria a aba <b>Padronizado</b> (uma linha por fornecedor) e a aba <b>Log_Padronizacao</b> (de onde veio cada valor).</p>
+      </div>
+
+      <div id="results" class="cartao escondido">
+        <h2>Resultado</h2>
+        <div class="placar">
+          <div class="placar-item ok"><span id="n-ok">0</span><small>encontrados</small></div>
+          <div class="placar-item revisar"><span id="n-rev">0</span><small>conferir</small></div>
+          <div class="placar-item falta"><span id="n-miss">0</span><small>não achados</small></div>
+        </div>
+        <p class="dica">Toque num item para ir até a célula na aba de origem.</p>
+        <ul id="issues" class="pendencias"></ul>
+        <button id="btn-goto-out" class="btn secundario">Abrir aba Padronizado</button>
+      </div>
+    </section>
+
+    <!-- ===== Mapa de campos ===== -->
+    <section id="pane-map" class="escondido">
+      <div class="cartao">
+        <h2>Como funciona</h2>
+        <p class="dica">Para cada campo, o suplemento procura nas abas uma célula com um dos sinônimos (ignora maiúsculas, acentos e pequenos erros de digitação) e pega o valor <b>à direita</b>, <b>abaixo</b> ou na <b>mesma célula</b> ("Rótulo: valor"). No modo <b>Auto</b> ele tenta à direita e depois abaixo.</p>
+      </div>
+      <div id="field-list"></div>
+      <div class="linha-botoes">
+        <button id="btn-add" class="btn secundario">+ Adicionar campo</button>
+        <button id="btn-reset" class="btn fantasma">Restaurar padrão</button>
+      </div>
+      <p class="dica centro">As alterações são salvas automaticamente neste dispositivo.</p>
+    </section>
+  </main>
+</body>
+</html>
