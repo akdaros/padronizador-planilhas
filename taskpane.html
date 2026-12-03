@@ -92,6 +92,18 @@
         </div>
       </div>
       <div class="cartao">
+        <h2>Planilha de mapas da equipe</h2>
+        <p class="dica">Um arquivo Excel fixo com um mapa por aba (“Mapa - Nome”). Aponte para ele para ver os mapas disponíveis.</p>
+        <button id="plan-carregar" class="btn secundario">Abrir planilha de mapas (.xlsx)</button>
+        <p id="plan-info" class="dica"></p>
+        <div id="plan-lista" class="lista-abas"></div>
+        <button id="plan-salvar" class="btn secundario">Salvar este mapa na planilha de mapas</button>
+        <button id="plan-nova" class="btn fantasma">Criar planilha de mapas nova com este mapa</button>
+        <button id="plan-aba" class="btn fantasma">Gravar este mapa como aba neste arquivo</button>
+        <p class="dica">Com a própria planilha de mapas aberta no Excel, use “Gravar como aba neste arquivo”: ela é atualizada na hora e os mapas aparecem em “Trocar por outro mapa”.</p>
+        <input type="file" id="plan-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="escondido">
+      </div>
+      <div class="cartao">
         <h2>Como funciona</h2>
         <p class="dica">Para cada campo, o suplemento procura nas abas uma célula com um dos sinônimos (ignora maiúsculas, acentos e pequenos erros de digitação) e pega o valor <b>à direita</b>, <b>abaixo</b> ou na <b>mesma célula</b> ("Rótulo: valor"). No modo <b>Auto</b> ele tenta à direita e depois abaixo.</p>
       </div>

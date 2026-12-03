@@ -56,7 +56,7 @@
     return Excel.run(function (ctx) {
       var ws = ctx.workbook.worksheets; ws.load("items/name");
       return ctx.sync().then(function () {
-        var names = ws.items.map(function (w) { return w.name; }).filter(function (n) { return SAIDAS.indexOf(n) < 0; });
+        var names = ws.items.map(function (w) { return w.name; }).filter(function (n) { return SAIDAS.indexOf(n) < 0 && n.indexOf("Mapa - ") !== 0; });
         // checa quais abas têm conteúdo
         var used = names.map(function (n) { var r = ctx.workbook.worksheets.getItem(n).getUsedRangeOrNullObject(true); r.load("address"); return r; });
         return ctx.sync().then(function () {
@@ -443,6 +443,11 @@
     var g1 = document.createElement("optgroup"); g1.label = "Mapas prontos";
     Mapas.PRESETS.forEach(function (m) { var o = el("option", null, m.nome); o.value = m.id; g1.appendChild(o); });
     sel.appendChild(g1);
+    if (state.mapasArquivo && state.mapasArquivo.length) {
+      var g3 = document.createElement("optgroup"); g3.label = "Mapas deste arquivo (abas)";
+      state.mapasArquivo.forEach(function (m) { var o = el("option", null, m.nome); o.value = m.id; g3.appendChild(o); });
+      sel.appendChild(g3);
+    }
     var lib = biblioteca();
     if (lib.length) {
       var g2 = document.createElement("optgroup"); g2.label = "Meus mapas";
@@ -454,7 +459,7 @@
 
   function trocarMapa() {
     var id = $("mapa-trocar").value; if (!id) return;
-    var m = Mapas.PRESETS.concat(biblioteca()).filter(function (x) { return x.id === id; })[0];
+    var m = Mapas.PRESETS.concat(state.mapasArquivo || [], biblioteca()).filter(function (x) { return x.id === id; })[0];
     if (!m) return;
     definirMapa(m);
     aviso("Este arquivo agora usa o mapa “" + m.nome + "”.", "sucesso");
@@ -649,6 +654,135 @@
     timerAbas = setTimeout(function () { refreshSheets(); }, 300);
   }
 
+  // ---------- Planilha de mapas (um mapa por aba "Mapa - Nome") ----------
+  var MARCA = "Mapa do Padronizador", PREFIXO = "Mapa - ";
+  state.mapasArquivo = []; state.planilha = null;
+  function carregarXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = "vendor/xlsx.mini.min.js";
+      s.onload = function () { res(window.XLSX); };
+      s.onerror = function () { rej(new Error("não consegui carregar o leitor de planilhas")); };
+      document.head.appendChild(s);
+    });
+  }
+  function nomeAbaMapa(nome) { return (PREFIXO + String(nome || "sem nome").replace(/[\[\]:*?\/\\]/g, " ")).slice(0, 31).trim(); }
+  function mapaParaLinhas(m) {
+    var L = [[MARCA, "", ""], ["Nome", m.nome || "", ""], ["Arquivo de destino", m.destino || "", ""], ["", "", ""], ["Campo", "Sinônimos", "Onde está o valor"]];
+    m.campos.forEach(function (f) { if (f.campo) L.push([f.campo, f.sinonimos || "", f.direcao || "auto"]); });
+    return L;
+  }
+  function linhasParaMapa(L, origem) {
+    if (!L || !L.length || String((L[0] || [])[0]).trim() !== MARCA) return null;
+    var m = { id: "plan-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), nome: String((L[1] || [])[1] || origem || "Mapa"), destino: String((L[2] || [])[1] || ""), campos: [] };
+    for (var r = 5; r < L.length; r++) {
+      var c = L[r] || []; if (!c[0]) continue;
+      var d = String(c[2] || "auto").toLowerCase().replace("à ", "").trim();
+      m.campos.push({ campo: String(c[0]), sinonimos: String(c[1] || ""), direcao: ["auto", "direita", "abaixo"].indexOf(d) >= 0 ? d : "auto" });
+    }
+    return m.campos.length ? m : null;
+  }
+
+  /* mapas guardados como abas no próprio arquivo aberto (ex.: quando a planilha de mapas está aberta) */
+  function lerMapasDoArquivo() {
+    if (!state.inExcel) return Promise.resolve([]);
+    return Excel.run(function (ctx) {
+      var ws = ctx.workbook.worksheets; ws.load("items/name");
+      return ctx.sync().then(function () {
+        var abas = ws.items.filter(function (w) { return w.name.indexOf(PREFIXO) === 0; });
+        var rgs = abas.map(function (w) { var r = w.getUsedRange(true); r.load("values"); return r; });
+        return ctx.sync().then(function () {
+          state.mapasArquivo = rgs.map(function (r, i) { var m = linhasParaMapa(r.values, abas[i].name); if (m) m.id = "aba-" + abas[i].name; return m; }).filter(Boolean);
+          renderMapaInfo();
+          return state.mapasArquivo;
+        });
+      });
+    }).catch(function (e) { console.warn(e); return []; });
+  }
+
+  function gravarAbaNesteArquivo() {
+    var nome = nomeAbaMapa(state.mapa.nome), L = mapaParaLinhas(state.mapa);
+    Excel.run(function (ctx) {
+      var antiga = ctx.workbook.worksheets.getItemOrNullObject(nome); antiga.load("isNullObject");
+      return ctx.sync().then(function () {
+        if (!antiga.isNullObject) antiga.delete();
+        var s = ctx.workbook.worksheets.add(nome);
+        var rg = s.getRangeByIndexes(0, 0, L.length, 3);
+        rg.numberFormat = L.map(function (r) { return r.map(function () { return "@"; }); });
+        rg.values = L;
+        s.getRange("A1").format.font.bold = true; s.getRange("A1").format.font.size = 14;
+        s.getRange("A2:A3").format.font.bold = true;
+        var h = s.getRange("A5:C5"); h.format.fill.color = "#217346"; h.format.font.color = "#FFFFFF"; h.format.font.bold = true;
+        s.getRange("A:A").format.columnWidth = 140; s.getRange("B:B").format.columnWidth = 380; s.getRange("C:C").format.columnWidth = 120;
+        if (L.length > 5) s.getRangeByIndexes(5, 1, L.length - 5, 1).format.wrapText = true;
+        return ctx.sync();
+      });
+    }).then(function () {
+      aviso("Mapa gravado na aba “" + nome + "” deste arquivo. Ela pode ser editada direto no Excel.", "sucesso");
+      return lerMapasDoArquivo();
+    }).catch(erro);
+  }
+
+  function renderPlanilha() {
+    var box = $("plan-lista"); box.innerHTML = "";
+    var p = state.planilha;
+    $("plan-info").textContent = p ? "Planilha aberta: " + p.nome + " (" + p.mapas.length + " mapa" + (p.mapas.length === 1 ? "" : "s") + ")" : "";
+    if (!p) return;
+    if (!p.mapas.length) { box.appendChild(el("div", "vazio", "Nenhuma aba de mapa encontrada nesse arquivo.")); return; }
+    p.mapas.forEach(function (m) {
+      var b = el("button", "chip-aba");
+      b.appendChild(el("span", "marca", "↧"));
+      var t = el("span"); t.appendChild(document.createTextNode(m.nome));
+      t.appendChild(el("small", "val", " · " + m.campos.length + " campos"));
+      b.appendChild(t);
+      b.addEventListener("click", function () { definirMapa(m); aviso("Este arquivo agora usa o mapa “" + m.nome + "” da planilha " + p.nome + ".", "sucesso"); });
+      box.appendChild(b);
+    });
+  }
+
+  var acaoArquivo = null;
+  function escolherPlanilha(acao) { acaoArquivo = acao; var fi = $("plan-file"); fi.value = ""; fi.click(); }
+  function aoEscolherPlanilha() {
+    var f = ($("plan-file").files || [])[0]; if (!f) return;
+    Promise.all([carregarXLSX(), f.arrayBuffer()]).then(function (r) {
+      var X = r[0], wb = X.read(r[1], { type: "array" });
+      var mapas = [];
+      wb.SheetNames.forEach(function (n) {
+        var m = linhasParaMapa(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "", raw: false }), n);
+        if (m) mapas.push(m);
+      });
+      state.planilha = { nome: f.name, wb: wb, mapas: mapas };
+      renderPlanilha();
+      if (acaoArquivo === "salvar") salvarNaPlanilha();
+      else aviso(mapas.length + " mapa(s) encontrado(s) em " + f.name + ". Toque num deles para usar neste arquivo.", "sucesso");
+    }).catch(erro);
+  }
+
+  function baixarBinario(nome, dados) {
+    try {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([dados], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      a.download = nome; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    } catch (e) { console.warn(e); }
+  }
+
+  function salvarNaPlanilha(nova) {
+    if (!state.planilha && !nova) { escolherPlanilha("salvar"); return; }
+    carregarXLSX().then(function (X) {
+      var p = state.planilha;
+      if (nova || !p) { p = state.planilha = { nome: "Mapas_Padronizador.xlsx", wb: X.utils.book_new(), mapas: [] }; }
+      var nome = nomeAbaMapa(state.mapa.nome), ws = X.utils.aoa_to_sheet(mapaParaLinhas(state.mapa));
+      ws["!cols"] = [{ wch: 22 }, { wch: 60 }, { wch: 18 }];
+      if (p.wb.SheetNames.indexOf(nome) >= 0) p.wb.Sheets[nome] = ws; else X.utils.book_append_sheet(p.wb, ws, nome);
+      var m = clone(state.mapa);
+      p.mapas = p.mapas.filter(function (x) { return x.nome !== m.nome; }).concat([m]);
+      baixarBinario(p.nome, X.write(p.wb, { type: "array", bookType: "xlsx" }));
+      renderPlanilha();
+      aviso("Baixei “" + p.nome + "” com a aba “" + nome + "”. Substitua o arquivo da equipe por ele (no OneDrive ou na pasta compartilhada).", "sucesso");
+    }).catch(erro);
+  }
+
   // ---------- Inicialização ----------
   function trocarAba(qual) {
     ["run", "map", "man"].forEach(function (k) {
@@ -656,7 +790,7 @@
       $("pane-" + k).classList.toggle("escondido", k !== qual);
     });
     man.ativo = qual === "man";
-    if (qual === "map") renderFields();
+    if (qual === "map") { renderFields(); lerMapasDoArquivo(); }
     if (qual === "man") { refreshSheets().then(function () { preencherAbasManual(); renderManual(); }); }
   }
 
@@ -691,6 +825,11 @@
     $("mapa-excluir").addEventListener("click", excluirDaBiblioteca);
     $("mapa-exportar").addEventListener("click", exportarMapa);
     $("mapa-importar").addEventListener("click", importarMapa);
+    $("plan-carregar").addEventListener("click", function () { escolherPlanilha("listar"); });
+    $("plan-file").addEventListener("change", aoEscolherPlanilha);
+    $("plan-salvar").addEventListener("click", function () { salvarNaPlanilha(false); });
+    $("plan-nova").addEventListener("click", function () { salvarNaPlanilha(true); });
+    $("plan-aba").addEventListener("click", gravarAbaNesteArquivo);
     // compartilhar
     try { $("pessoa").value = localStorage.getItem(PESSOA) || ""; } catch (e) { /* ignora */ }
     $("pessoa").addEventListener("input", function () { try { localStorage.setItem(PESSOA, $("pessoa").value.trim()); } catch (e) { /* ignora */ } });
