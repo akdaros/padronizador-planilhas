@@ -12,7 +12,7 @@ body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; fo
 .topo p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
 
 .abas { display: flex; background: #fff; border-bottom: 1px solid var(--borda); position: sticky; top: 0; z-index: 2; }
-.aba { flex: 1; min-height: 52px; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--suave); border-bottom: 3px solid transparent; cursor: pointer; }
+.aba { flex: 1; min-height: 52px; border: 0; background: none; font-size: 14px; padding: 4px 2px; font-weight: 600; color: var(--suave); border-bottom: 3px solid transparent; cursor: pointer; }
 .aba.ativa { color: var(--verde); border-bottom-color: var(--verde); }
 
 main { padding: 12px; }
@@ -73,3 +73,20 @@ main { padding: 12px; }
 .aviso { border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 14px; background: var(--azul-claro); color: var(--azul); }
 .aviso.erro { background: #fde7e9; color: #b3261e; }
 .aviso.sucesso { background: var(--verde-claro); color: var(--verde); }
+
+.rotulo { font-size: 12px; color: var(--suave); display: block; margin-bottom: 6px; }
+.seletor { width: 100%; min-height: 48px; font: inherit; border: 1px solid var(--borda); border-radius: 8px; padding: 8px; background: #fff; }
+.chave { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 8px; font-size: 15px; }
+.chave input { width: 24px; height: 24px; accent-color: var(--verde); }
+.man-item { background: #fff; border: 2px solid var(--borda); border-radius: 12px; margin-bottom: 8px; }
+.man-item.atual { border-color: var(--verde); box-shadow: 0 0 0 3px var(--verde-claro); }
+.man-cab { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: none; border: 0; text-align: left; font-size: 15px; cursor: pointer; }
+.man-cab .nome { font-weight: 600; flex: 1; }
+.man-cab .val { display: block; font-weight: 400; font-size: 13px; color: var(--suave); }
+.man-cab .tag { flex: none; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; background: #eef1f4; color: var(--suave); }
+.man-cab .tag.celula { background: var(--verde-claro); color: var(--verde); }
+.man-cab .tag.manual { background: var(--azul-claro); color: var(--azul); }
+.man-cab .tag.auto { background: var(--laranja-claro); color: var(--laranja); }
+.man-edit { display: flex; gap: 8px; padding: 0 12px 12px; }
+.man-edit input { flex: 1; min-height: 48px; font: inherit; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; }
+.man-edit button { flex: none; min-width: 48px; min-height: 48px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; font-size: 14px; cursor: pointer; }

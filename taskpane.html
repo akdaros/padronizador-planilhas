@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Padronizador de Planilhas</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <link rel="stylesheet" href="taskpane.css?v=2">
-  <script src="core.js?v=2"></script>
-  <script src="samples.js?v=2"></script>
-  <script src="taskpane.js?v=2" defer></script>
+  <link rel="stylesheet" href="taskpane.css?v=3">
+  <script src="core.js?v=3"></script>
+  <script src="samples.js?v=3"></script>
+  <script src="taskpane.js?v=3" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -22,6 +22,7 @@
   <nav class="abas" role="tablist">
     <button id="tab-run" class="aba ativa" role="tab" aria-selected="true">Padronizar</button>
     <button id="tab-map" class="aba" role="tab" aria-selected="false">Mapa de campos</button>
+    <button id="tab-man" class="aba" role="tab" aria-selected="false">Seleção manual</button>
   </nav>
 
   <main>
@@ -69,6 +70,20 @@
         <button id="btn-reset" class="btn fantasma">Restaurar padrão</button>
       </div>
       <p class="dica centro">As alterações são salvas automaticamente neste dispositivo.</p>
+    </section>
+    <!-- ===== Seleção manual ===== -->
+    <section id="pane-man" class="escondido">
+      <div class="cartao">
+        <h2>Modo guiado</h2>
+        <label class="rotulo" for="man-sheet">Aba de origem</label>
+        <select id="man-sheet" class="seletor"></select>
+        <button id="man-auto" class="btn secundario">Sugerir valores automaticamente</button>
+        <label class="chave"><input type="checkbox" id="man-capture" checked> <span>Capturar ao tocar numa célula</span></label>
+        <p class="dica">Toque num campo abaixo e depois na célula da planilha que tem o valor. O painel avança sozinho para o próximo campo. Se preferir, digite o valor.</p>
+      </div>
+      <div id="man-list"></div>
+      <button id="man-save" class="btn primario">Gravar na aba Padronizado</button>
+      <button id="man-clear" class="btn fantasma">Limpar tudo</button>
     </section>
   </main>
 </body>

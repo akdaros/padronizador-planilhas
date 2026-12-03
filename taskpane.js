@@ -250,19 +250,187 @@
     }).catch(erro);
   }
 
+  // ---------- Seleção manual (modo guiado) ----------
+  var man = { sheet: null, atual: 0, entradas: {}, ativo: false };
+  var ROTULO_ORIGEM = { celula: "célula", manual: "digitado", auto: "sugerido" };
+
+  function camposValidos() { return state.fields.filter(function (f) { return f.campo && f.campo.trim(); }); }
+
+  function preencherAbasManual() {
+    var sel = $("man-sheet"), atual = man.sheet;
+    sel.innerHTML = "";
+    state.sheets.forEach(function (n) { var o = el("option", null, n); o.value = n; sel.appendChild(o); });
+    if (atual && state.sheets.indexOf(atual) >= 0) sel.value = atual;
+    man.sheet = sel.value || null;
+  }
+
+  function formatarValor(v) {
+    if (v === null || v === undefined || v === "") return "";
+    return String(v);
+  }
+
+  function proximoVazio(depois) {
+    var fs = camposValidos();
+    for (var k = 1; k <= fs.length; k++) {
+      var i = (depois + k) % fs.length;
+      if (!man.entradas[i]) return i;
+    }
+    return Math.min(depois + 1, fs.length - 1);
+  }
+
+  function renderManual() {
+    var box = $("man-list"); box.innerHTML = "";
+    camposValidos().forEach(function (f, i) {
+      var e = man.entradas[i], item = el("div", "man-item" + (i === man.atual ? " atual" : ""));
+      var cab = el("button", "man-cab");
+      var nome = el("span", "nome", f.campo);
+      nome.appendChild(el("span", "val", e ? (e.endereco ? e.endereco + " · " : "") + formatarValor(e.valor) : (i === man.atual ? "Toque na célula ou digite abaixo" : "—")));
+      cab.appendChild(nome);
+      if (e) cab.appendChild(el("span", "tag " + e.origem, ROTULO_ORIGEM[e.origem]));
+      cab.addEventListener("click", function () { man.atual = i; renderManual(); });
+      item.appendChild(cab);
+      if (i === man.atual) {
+        var ed = el("div", "man-edit");
+        var inp = el("input"); inp.placeholder = "Digitar valor"; inp.value = e && e.origem === "manual" ? formatarValor(e.valor) : "";
+        var ok = el("button", null, "OK"), lim = el("button", null, "Limpar");
+        function confirmar() {
+          var v = inp.value.trim();
+          if (v) man.entradas[i] = { valor: v, endereco: null, origem: "manual" };
+          man.atual = proximoVazio(i); renderManual();
+        }
+        inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") confirmar(); });
+        ok.addEventListener("click", confirmar);
+        lim.addEventListener("click", function () { delete man.entradas[i]; renderManual(); });
+        ed.appendChild(inp); ed.appendChild(ok); ed.appendChild(lim);
+        item.appendChild(ed);
+      }
+      box.appendChild(item);
+    });
+  }
+
+  function aoSelecionar() {
+    if (!man.ativo || !$("man-capture").checked) return;
+    Excel.run(function (ctx) {
+      var r = ctx.workbook.getSelectedRange();
+      r.load("address,values,numberFormat");
+      return ctx.sync().then(function () {
+        var partes = r.address.split("!"), aba = partes[0].replace(/^'|'$/g, "").replace(/''/g, "'");
+        if (SAIDAS.indexOf(aba) >= 0) return;
+        var celula = partes[1].split(":")[0].replace(/\$/g, "");
+        var v = r.values[0][0];
+        if (v === "" || v === null) { aviso("A célula " + celula + " está vazia. Toque na célula que tem o valor.", "erro"); return; }
+        semAviso();
+        var fs = camposValidos(); if (!fs.length) return;
+        man.entradas[man.atual] = { valor: v, formato: r.numberFormat[0][0], endereco: (aba !== man.sheet ? aba + "!" : "") + celula, origem: "celula" };
+        man.atual = proximoVazio(man.atual);
+        renderManual();
+      });
+    }).catch(erro);
+  }
+
+  function sugerirManual() {
+    if (!man.sheet) { aviso("Nenhuma aba com dados.", "erro"); return; }
+    var btn = $("man-auto"); ocupado(btn, true, "Procurando…");
+    var fs = camposValidos();
+    Excel.run(function (ctx) {
+      var r = ctx.workbook.worksheets.getItem(man.sheet).getUsedRange(true);
+      r.load("values,numberFormat,rowIndex,columnIndex");
+      return ctx.sync().then(function () {
+        var res = P.extract(r.values, fs, { formats: r.numberFormat, rowOffset: r.rowIndex, colOffset: r.columnIndex });
+        var n = 0;
+        res.forEach(function (c, i) {
+          if (c.status !== "nao_encontrado" && !(man.entradas[i] && man.entradas[i].origem !== "auto")) {
+            man.entradas[i] = { valor: c.value, formato: c.format, endereco: c.celulaValor, origem: "auto" }; n++;
+          }
+        });
+        man.atual = proximoVazio(-1);
+        renderManual();
+        aviso(n + " de " + fs.length + " campos sugeridos. Confira e complete os que faltam tocando nas células.", "sucesso");
+      });
+    }).catch(erro).then(function () { ocupado(btn, false); });
+  }
+
+  function gravarManual() {
+    var fs = camposValidos();
+    if (!man.sheet) { aviso("Escolha a aba de origem.", "erro"); return; }
+    if (!Object.keys(man.entradas).length) { aviso("Nenhum campo preenchido ainda.", "erro"); return; }
+    var btn = $("man-save"); ocupado(btn, true, "Gravando…");
+    Excel.run(function (ctx) {
+      var wb = ctx.workbook, out = wb.worksheets.getItemOrNullObject(OUT);
+      out.load("isNullObject");
+      return ctx.sync().then(function () {
+        if (out.isNullObject) {
+          out = wb.worksheets.add(OUT);
+          var head = ["Aba de origem"].concat(fs.map(function (f) { return f.campo; })).concat(["Itens a conferir"]);
+          var h = out.getRangeByIndexes(0, 0, 1, head.length);
+          h.values = [head];
+          h.format.fill.color = "#217346"; h.format.font.color = "#FFFFFF"; h.format.font.bold = true; h.format.wrapText = true;
+          out.freezePanes.freezeRows(1);
+        }
+        var usada = out.getUsedRange(true); usada.load("values");
+        return ctx.sync().then(function () {
+          var vals = usada.values, head = vals[0];
+          var linha = -1, legenda = -1;
+          for (var r = 1; r < vals.length; r++) {
+            if (vals[r][0] === man.sheet) linha = r;
+            if (vals[r][0] === "Legenda" && legenda < 0) legenda = r;
+          }
+          if (linha < 0) {
+            if (legenda >= 0) {
+              linha = legenda - 1;
+              out.getRangeByIndexes(linha, 0, 1, head.length).insert("Down");
+            } else linha = vals.length;
+          }
+          var faltando = 0;
+          out.getCell(linha, 0).values = [[man.sheet]];
+          out.getCell(linha, 0).format.font.bold = true;
+          fs.forEach(function (f, i) {
+            var col = head.indexOf(f.campo); if (col < 0) return;
+            var cell = out.getCell(linha, col), e = man.entradas[i];
+            if (!e) {
+              faltando++;
+              cell.values = [["(não encontrado)"]]; cell.format.fill.color = "#FFF2CC"; cell.format.font.color = "#9C6500"; cell.format.font.italic = true;
+              return;
+            }
+            cell.numberFormat = [[e.formato && e.formato !== "General" ? e.formato : (typeof e.valor === "string" ? "@" : "General")]];
+            cell.values = [[e.valor]];
+            cell.format.font.italic = false; cell.format.font.color = "#1B1B1B";
+            cell.format.fill.color = e.origem === "auto" ? "#FFFFFF" : "#DDEBF7";
+          });
+          var colConf = head.indexOf("Itens a conferir");
+          if (colConf >= 0) out.getCell(linha, colConf).values = [[faltando]];
+          out.activate(); out.getCell(linha, 0).select();
+          return ctx.sync();
+        });
+      });
+    }).then(function () {
+      aviso("Linha de “" + man.sheet + "” gravada na aba Padronizado. Células em azul vieram da seleção manual.", "sucesso");
+    }).catch(erro).then(function () { ocupado(btn, false); });
+  }
+
   // ---------- Inicialização ----------
   function trocarAba(qual) {
-    var run = qual === "run";
-    $("tab-run").classList.toggle("ativa", run); $("tab-map").classList.toggle("ativa", !run);
-    $("tab-run").setAttribute("aria-selected", run); $("tab-map").setAttribute("aria-selected", !run);
-    $("pane-run").classList.toggle("escondido", !run); $("pane-map").classList.toggle("escondido", run);
-    if (!run) renderFields();
+    ["run", "map", "man"].forEach(function (k) {
+      $("tab-" + k).classList.toggle("ativa", k === qual); $("tab-" + k).setAttribute("aria-selected", k === qual);
+      $("pane-" + k).classList.toggle("escondido", k !== qual);
+    });
+    man.ativo = qual === "man";
+    if (qual === "map") renderFields();
+    if (qual === "man") { refreshSheets().then(function () { preencherAbasManual(); renderManual(); }); }
   }
 
   function iniciar(info) {
     state.inExcel = !!(info && info.host === Office.HostType.Excel);
     $("tab-run").addEventListener("click", function () { trocarAba("run"); });
     $("tab-map").addEventListener("click", function () { trocarAba("map"); });
+    $("tab-man").addEventListener("click", function () { trocarAba("man"); });
+    $("man-sheet").addEventListener("change", function () { man.sheet = $("man-sheet").value; man.entradas = {}; man.atual = 0; renderManual(); });
+    $("man-auto").addEventListener("click", sugerirManual);
+    $("man-save").addEventListener("click", gravarManual);
+    $("man-clear").addEventListener("click", function () { man.entradas = {}; man.atual = 0; renderManual(); });
+    if (state.inExcel && Office.context && Office.context.document && Office.context.document.addHandlerAsync) {
+      Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, aoSelecionar);
+    }
     $("btn-refresh").addEventListener("click", refreshSheets);
     $("btn-samples").addEventListener("click", criarExemplos);
     $("btn-run").addEventListener("click", padronizar);
