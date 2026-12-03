@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Padronizador de Planilhas</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <link rel="stylesheet" href="taskpane.css?v=4">
-  <script src="core.js?v=4"></script>
-  <script src="samples.js?v=4"></script>
-  <script src="taskpane.js?v=4" defer></script>
+  <script>document.write('<link rel="stylesheet" href="taskpane.css?t=' + Date.now() + '">');</script>
 </head>
 <body>
   <header class="topo">
@@ -86,5 +83,12 @@
       <button id="man-clear" class="btn fantasma">Limpar tudo</button>
     </section>
   </main>
+  <script>
+    /* carrega sempre a versão mais recente (evita cache do Excel) */
+    (function () {
+      var t = Date.now();
+      ["core.js", "samples.js", "taskpane.js"].forEach(function (f) { document.write('<script src="' + f + '?t=' + t + '"><\/script>'); });
+    })();
+  </script>
 </body>
 </html>
